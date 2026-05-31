@@ -1,11 +1,10 @@
 const loadingScreen = document.querySelector('.loadingScreen');
+const loaderTitle = document.querySelector('.loader-title');
 let numberOfDots = 0;
-let isPageLoaded = false;
+let generatorTimeout = null;
 
 function genererDot() {
-    if (isPageLoaded && numberOfDots === 0) return;
-
-    if (numberOfDots < 5 && !isPageLoaded) {
+    if (numberOfDots < 8 && loadingScreen && !loadingScreen.classList.contains('fade-out')) {
         let dot = document.createElement('div');
         let classes = ['dotLight', 'dotPrimary', 'dotDark'];
         let randomClass = classes[Math.floor(Math.random() * classes.length)];
@@ -34,23 +33,46 @@ function genererDot() {
             numberOfDots--;
         };
     }
-    let prochainDelai = Math.random() * (1500 - 200) + 200;
-    setTimeout(genererDot, prochainDelai);
+    let prochainDelai = Math.random() * (800 - 150) + 150;
+    generatorTimeout = setTimeout(genererDot, prochainDelai);
 }
 
 genererDot();
 
-const minTimePromise = new Promise(resolve => setTimeout(resolve, 2000));
-const loadPromise = new Promise(resolve => window.addEventListener('load', resolve));
+const startTime = Date.now();
+window.addEventListener('load', () => {
+    const elapsedTime = Date.now() - startTime;
+    const remainingTime = Math.max(0, 2500 - elapsedTime);
 
-Promise.all([minTimePromise, loadPromise]).then(() => {
-    isPageLoaded = true;
-    loadingScreen.classList.add('fade-out');
-
-    loadingScreen.addEventListener('transitionend', () => {
-        loadingScreen.remove();
-        if (typeof lenis !== 'undefined') {
-            lenis.start();
+    setTimeout(() => {
+        if (loaderTitle) {
+            loaderTitle.classList.add('fade-out-title');
         }
-    }, { once: true });
+
+        const activeDots = document.querySelectorAll('.loadingScreen .dot');
+        activeDots.forEach((dot) => {
+            const randomDelay = Math.random() * 400;
+            dot.style.transition = `opacity 0.4s ease-out ${randomDelay}ms`;
+
+            requestAnimationFrame(() => {
+                dot.style.opacity = '0';
+            });
+        });
+
+        setTimeout(() => {
+            if (loadingScreen) {
+                loadingScreen.classList.add('fade-out');
+
+                setTimeout(() => {
+                    clearTimeout(generatorTimeout);
+                    document.querySelectorAll('.loadingScreen .dot').forEach(el => el.remove());
+
+                    document.querySelectorAll('.fade-element').forEach(el => {
+                        el.classList.add('fade-in-content');
+                    });
+                }, 600);
+            }
+        }, 600);
+
+    }, remainingTime);
 });

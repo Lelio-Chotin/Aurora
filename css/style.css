@@ -107,7 +107,7 @@ main.fully-zoomed-cleanup {
 
 main .viewer-trigger {
     position: sticky;
-    top: 12.5dvh;
+    top: 12vh;
     width: 80%;
     max-width: 1400px;
     height: 80vh;
@@ -250,26 +250,51 @@ h1 {
     font-size: 32px;
 }
 
+.fade-element {
+    opacity: 0;
+    transition: opacity 1s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.fade-element.fade-in-content {
+    opacity: 1;
+}
+
 .loadingScreen {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    background-image: url('../svg/dotGrid.svg');
+    background: #050808;
+    background-image: radial-gradient(rgba(72, 72, 72, .5) 1.15px, transparent 2px);
+    background-size: 30px 30px;
     background-repeat: repeat;
     display: flex;
     justify-content: center;
     align-items: center;
     z-index: 9999;
+    transition: opacity 0.6s cubic-bezier(0.7, 0, 0.3, 1), visibility 0.6s cubic-bezier(0.7, 0, 0.3, 1);
+}
+
+.loadingScreen.fade-out {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
 }
 
 .loadingScreen h1 {
     font-size: 60px;
     padding: 10px 40px;
     position: relative;
-    background-color: transparent;
+    background-color: #050808;
     color: #fff;
+    font-weight: 550;
+    z-index: 1001;
+    transition: opacity 0.5s ease-out;
+}
+
+.loadingScreen h1.fade-out-title {
+    opacity: 0;
 }
 
 .loadingScreen h1::before {
@@ -278,20 +303,39 @@ h1 {
     inset: 0;
     border-radius: 30px;
     padding: 4px;
-    background: linear-gradient(var(--angle), #ff631b, #ffdfa3);
+    background: conic-gradient(from var(--angle), #ff631b, #ffdfa3, #ff631b, #85330e, #ff631b);
     -webkit-mask:
             linear-gradient(#fff 0 0) content-box,
             linear-gradient(#fff 0 0);
     -webkit-mask-composite: xor;
     mask-composite: exclude;
-    animation: rotationGradient 3s linear infinite;
+    animation: rotationGradient 5s linear infinite;
+}
+
+.dot {
+    width: 2px;
+    height: 150px;
+    border-radius: 2px;
+    position: absolute;
+    z-index: 1000;
+}
+
+.dotLight {
+    background: linear-gradient(0deg, rgba(255, 223, 163, 0.8), rgba(255, 99, 27, 0));
+}
+
+.dotPrimary {
+    background: linear-gradient(0deg, rgba(255, 99, 27, 0.8), rgba(133, 51, 14, 0));
+}
+
+.dotDark {
+    background: linear-gradient(0deg, rgba(133, 51, 14, 0.8), rgba(133, 51, 14, 0));
 }
 
 @keyframes rotationGradient {
     from {
         --angle: 0deg;
     }
-
     to {
         --angle: 360deg;
     }
